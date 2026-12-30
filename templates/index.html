@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusFind - Lost &amp; Found Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Top Header -->
+    <header class="top-header">
+        <div>
+            <h1>CampusFind</h1>
+            <p class="subtitle">Campus Lost &amp; Found Management System &mdash; DSA Mini-Project</p>
+        </div>
+        <div class="header-note">B.Tech V Semester &bull; Chanakya University</div>
+    </header>
+
+    <div class="layout">
+        <!-- Left Sidebar Navigation -->
+        <nav class="sidebar" aria-label="Main Navigation">
+            <div class="sidebar-title">Menu</div>
+            <ul class="nav-list">
+                <li><a href="#home" class="nav-link active" data-section="home">Home</a></li>
+                <li><a href="#report-lost" class="nav-link" data-section="report-lost">Report Lost Item</a></li>
+                <li><a href="#report-found" class="nav-link" data-section="report-found">Report Found Item</a></li>
+                <li><a href="#view-items" class="nav-link" data-section="view-items">View All Items</a></li>
+                <li><a href="#search" class="nav-link" data-section="search">Search Items</a></li>
+                <li><a href="#matches" class="nav-link" data-section="matches">Match Suggestions</a></li>
+                <li><a href="#claims" class="nav-link" data-section="claims">Claims</a></li>
+                <li><a href="#undo" class="nav-link" data-section="undo">Undo Delete</a></li>
+                <li><a href="#performance" class="nav-link" data-section="performance">Performance Analysis</a></li>
+                <li><a href="#about" class="nav-link" data-section="about">About Project</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="content">
+            <!-- Status / Message Banner -->
+            <div id="message-box" class="message-box" style="display: none;"></div>
+
+            <!-- 1. HOME / DASHBOARD -->
+            <section id="section-home" class="page-section active">
+                <h2>Dashboard</h2>
+                <p class="section-desc">Overview of campus lost and found records managed with custom data structures.</p>
+
+                <div class="summary-cards">
+                    <div class="card card-total">
+                        <div class="card-label">Total Items</div>
+                        <div class="card-value" id="stat-total">0</div>
+                    </div>
+                    <div class="card card-lost">
+                        <div class="card-label">Lost Items</div>
+                        <div class="card-value" id="stat-lost">0</div>
+                    </div>
+                    <div class="card card-found">
+                        <div class="card-label">Found Items</div>
+                        <div class="card-value" id="stat-found">0</div>
+                    </div>
+                    <div class="card card-recovered">
+                        <div class="card-label">Recovered Items</div>
+                        <div class="card-value" id="stat-recovered">0</div>
+                    </div>
+                </div>
+
+                <h3>Recently Reported Items</h3>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Item Name</th>
+                                <th>Category</th>
+                                <th>Location</th>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-items-body">
+                            <tr><td colspan="7" class="empty-cell">Loading records...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="info-box">
+                    <strong>Quick Summary:</strong>
+                    Pending Claims in Queue (FIFO): <strong id="stat-pending-claims">0</strong> |
+                    Deleted Items in Undo Stack (LIFO): <strong id="stat-undo-count">0</strong>
+                </div>
+            </section>
+
+            <!-- 2. REPORT LOST ITEM -->
+            <section id="section-report-lost" class="page-section">
+                <h2>Report Lost Item</h2>
+                <p class="section-desc">Submit details of a misplaced item. The record is inserted into the Linked List (F1) and checked against found items using the Category Hash Table (F4).</p>
+
+                <form id="form-report-lost" class="simple-form">
+                    <div class="form-row">
+                        <label for="lost-name">Item Name <span class="req">*</span></label>
+                        <input type="text" id="lost-name" maxlength="120" required placeholder="e.g., Black Water Bottle">
+                    </div>
+                    <div class="form-row">
+                        <label for="lost-category">Category <span class="req">*</span></label>
+                        <select id="lost-category" required>
+                            <option value="">-- Select Category --</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="ID Card">ID Card</option>
+                            <option value="Books">Books</option>
+                            <option value="Keys">Keys</option>
+                            <option value="Bottle">Bottle</option>
+                            <option value="Accessories">Accessories</option>
+                            <option value="Bags">Bags</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <label for="lost-location">Last Seen Location <span class="req">*</span></label>
+                        <select id="lost-location" required>
+                            <option value="">-- Select Location --</option>
+                            <option value="Central Library">Central Library</option>
+                            <option value="Main Canteen">Main Canteen</option>
+                            <option value="Academic Block A">Academic Block A</option>
+                            <option value="Academic Block B">Academic Block B</option>
+                            <option value="Computer Lab 1">Computer Lab 1</option>
+                            <option value="Computer Lab 2">Computer Lab 2</option>
+                            <option value="Auditorium">Auditorium</option>
+                            <option value="Seminar Hall">Seminar Hall</option>
+                            <option value="Sports Complex">Sports Complex</option>
+                            <option value="Parking Lot">Parking Lot</option>
+                            <option value="Hostel Block B">Hostel Block B</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <label for="lost-date">Date Lost <span class="req">*</span></label>
+                        <input type="date" id="lost-date" required>
+                    </div>
+                    <div class="form-row">
+                        <label for="lost-description">Description</label>
+                        <textarea id="lost-description" rows="3" maxlength="500" placeholder="Color, brand, or identifying marks"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Submit Lost Report</button>
+                        <button type="reset" class="btn btn-secondary">Reset</button>
+                    </div>
+                </form>
+
+                <div id="lost-match-result" class="sub-panel" style="display: none;"></div>
+            </section>
+
+            <!-- 3. REPORT FOUND ITEM -->
+            <section id="section-report-found" class="page-section">
+                <h2>Report Found Item</h2>
+                <p class="section-desc">Log an item found on campus. Active found items are indexed in the Category Hash Table (F4) for matching.</p>
+
+                <form id="form-report-found" class="simple-form">
+                    <div class="form-row">
+                        <label for="found-name">Item Name <span class="req">*</span></label>
+                        <input type="text" id="found-name" maxlength="120" required placeholder="e.g., Casio Calculator">
+                    </div>
+                    <div class="form-row">
+                        <label for="found-category">Category <span class="req">*</span></label>
+                        <select id="found-category" required>
+                            <option value="">-- Select Category --</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="ID Card">ID Card</option>
+                            <option value="Books">Books</option>
+                            <option value="Keys">Keys</option>
+                            <option value="Bottle">Bottle</option>
+                            <option value="Accessories">Accessories</option>
+                            <option value="Bags">Bags</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <label for="found-location">Found Location <span class="req">*</span></label>
+                        <select id="found-location" required>
+                            <option value="">-- Select Location --</option>
+                            <option value="Central Library">Central Library</option>
+                            <option value="Main Canteen">Main Canteen</option>
+                            <option value="Academic Block A">Academic Block A</option>
+                            <option value="Academic Block B">Academic Block B</option>
+                            <option value="Computer Lab 1">Computer Lab 1</option>
+                            <option value="Computer Lab 2">Computer Lab 2</option>
+                            <option value="Auditorium">Auditorium</option>
+                            <option value="Seminar Hall">Seminar Hall</option>
+                            <option value="Sports Complex">Sports Complex</option>
+                            <option value="Parking Lot">Parking Lot</option>
+                            <option value="Hostel Block B">Hostel Block B</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <label for="found-date">Date Found <span class="req">*</span></label>
+                        <input type="date" id="found-date" required>
+                    </div>
+                    <div class="form-row">
+                        <label for="found-description">Description</label>
+                        <textarea id="found-description" rows="3" maxlength="500" placeholder="Color, condition, where handed in"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Submit Found Report</button>
+                        <button type="reset" class="btn btn-secondary">Reset</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- 4. VIEW ALL ITEMS (F1 CRUD + F3 Sorting) -->
+            <section id="section-view-items" class="page-section">
+                <h2>View All Items</h2>
+                <p class="section-desc">Active records managed in a Singly Linked List (F1). Use Bubble Sort or Insertion Sort (F3) to sort and compare results.</p>
+
+                <div class="controls-box">
+                    <div class="control-group">
+                        <label for="filter-type">Type:</label>
+                        <select id="filter-type">
+                            <option value="">All</option>
+                            <option value="lost">Lost</option>
+                            <option value="found">Found</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="filter-status">Status:</label>
+                        <select id="filter-status">
+                            <option value="">All</option>
+                            <option value="active">Active</option>
+                            <option value="recovered">Recovered</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="sort-field">Sort By:</label>
+                        <select id="sort-field">
+                            <option value="name">Item Name</option>
+                            <option value="date">Date</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="sort-order">Order:</label>
+                        <select id="sort-order">
+                            <option value="asc">Ascending</option>
+                            <option value="desc">Descending</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="sort-algo">Algorithm:</label>
+                        <select id="sort-algo">
+                            <option value="none">Default (ID Order)</option>
+                            <option value="bubble">Bubble Sort</option>
+                            <option value="insertion">Insertion Sort</option>
+                            <option value="compare">Compare Both</option>
+                        </select>
+                    </div>
+                    <button type="button" id="btn-apply-sort" class="btn btn-primary">Apply</button>
+                </div>
+
+                <div class="sub-panel reviewer-bar">
+                    <div class="control-group">
+                        <label for="delete-reviewer-pin">Reviewer PIN (for Delete):</label>
+                        <input type="password" id="delete-reviewer-pin" placeholder="Default: 1234">
+                    </div>
+                    <span class="small-note">Only authorized reviewers can delete items. Deleted items go to the Undo Stack (LIFO).</span>
+                </div>
+
+                <!-- Sorting Comparison Output (F3) -->
+                <div id="sort-comparison-box" class="sub-panel" style="display: none;"></div>
+
+                <!-- Inline Edit Panel (F1 Update) -->
+                <div id="edit-item-panel" class="sub-panel" style="display: none;">
+                    <h3>Edit Item: <span id="edit-item-id-label"></span></h3>
+                    <form id="form-edit-item" class="simple-form">
+                        <input type="hidden" id="edit-id">
+                        <div class="form-row">
+                            <label for="edit-name">Item Name</label>
+                            <input type="text" id="edit-name" maxlength="120" required>
+                        </div>
+                        <div class="form-row">
+                            <label for="edit-category">Category</label>
+                            <select id="edit-category" required>
+                                <option value="Electronics">Electronics</option>
+                                <option value="ID Card">ID Card</option>
+                                <option value="Books">Books</option>
+                                <option value="Keys">Keys</option>
+                                <option value="Bottle">Bottle</option>
+                                <option value="Accessories">Accessories</option>
+                                <option value="Bags">Bags</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <label for="edit-location">Location</label>
+                            <input type="text" id="edit-location" maxlength="120" required>
+                        </div>
+                        <div class="form-row">
+                            <label for="edit-date">Date</label>
+                            <input type="date" id="edit-date" required>
+                        </div>
+                        <div class="form-row">
+                            <label for="edit-type">Report Type</label>
+                            <select id="edit-type">
+                                <option value="lost">lost</option>
+                                <option value="found">found</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <label for="edit-status">Status</label>
+                            <select id="edit-status">
+                                <option value="active">active</option>
+                                <option value="recovered">recovered</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <label for="edit-description">Description</label>
+                            <textarea id="edit-description" rows="2" maxlength="500"></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                            <button type="button" id="btn-cancel-edit" class="btn btn-secondary">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Item Name</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Location</th>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="all-items-body">
+                            <tr><td colspan="9" class="empty-cell">Loading items...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 5. SEARCH ITEMS (F2 Linear Search & Hash Table) -->
+            <section id="section-search" class="page-section">
+                <h2>Search Items</h2>
+                <p class="section-desc">Compare sequential Linear Search with custom Hash Table exact lookup (separate chaining).</p>
+
+                <div class="two-col">
+                    <!-- Linear Search Form -->
+                    <div class="sub-panel">
+                        <h3>Linear Search (Name / Category)</h3>
+                        <form id="form-linear-search" class="simple-form">
+                            <div class="form-row">
+                                <label for="linear-name">Item Name (partial match)</label>
+                                <input type="text" id="linear-name" placeholder="e.g., Bottle">
+                            </div>
+                            <div class="form-row">
+                                <label for="linear-category">Category</label>
+                                <select id="linear-category">
+                                    <option value="">-- Any Category --</option>
+                                    <option value="Electronics">Electronics</option>
+                                    <option value="ID Card">ID Card</option>
+                                    <option value="Books">Books</option>
+                                    <option value="Keys">Keys</option>
+                                    <option value="Bottle">Bottle</option>
+                                    <option value="Accessories">Accessories</option>
+                                    <option value="Bags">Bags</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Run Linear Search</button>
+                                <button type="reset" class="btn btn-secondary">Reset</button>
+                            </div>
+                            <p class="small-note">Leave both fields blank to scan and display all records.</p>
+                        </form>
+                    </div>
+
+                    <!-- Hash Table Lookup Form -->
+                    <div class="sub-panel">
+                        <h3>Hash Table Exact Lookup</h3>
+                        <form id="form-hash-search" class="simple-form">
+                            <div class="form-row">
+                                <label for="hash-by">Lookup Key</label>
+                                <select id="hash-by">
+                                    <option value="id">Item ID (e.g., CF1001)</option>
+                                    <option value="name">Exact Normalized Name (e.g., black water bottle)</option>
+                                </select>
+                            </div>
+                            <div class="form-row">
+                                <label for="hash-query">Search Value <span class="req">*</span></label>
+                                <input type="text" id="hash-query" required placeholder="Enter exact ID or item name">
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-purple">Hash Lookup</button>
+                                <button type="reset" class="btn btn-secondary">Reset</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div id="search-metrics" class="info-box" style="display: none;"></div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Item Name</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Location</th>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="search-results-body">
+                            <tr><td colspan="8" class="empty-cell">Run a search above to see results.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 6. MATCH SUGGESTIONS (F4 Category Hash Table) -->
+            <section id="section-matches" class="page-section">
+                <h2>Match Suggestions</h2>
+                <p class="section-desc">Found items are indexed by category in a Hash Table. Select a lost item to find candidate matches using name, location, and date rules.</p>
+
+                <form id="form-match" class="simple-form inline-form">
+                    <div class="form-row">
+                        <label for="match-lost-select">Select Lost Item</label>
+                        <select id="match-lost-select" required>
+                            <option value="">-- Choose a Lost Item --</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-purple">Find Matches</button>
+                    </div>
+                </form>
+
+                <div class="info-box">
+                    <strong>Note:</strong> Match suggestions are rule-based hints only and are <strong>not proof of ownership</strong>. A reviewer must verify every claim before marking an item as returned.
+                </div>
+
+                <div id="match-lost-summary" class="sub-panel" style="display: none;"></div>
+
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Found ID</th>
+                                <th>Item Name</th>
+                                <th>Category</th>
+                                <th>Location</th>
+                                <th>Date</th>
+                                <th>Why Suggested (Rules Matched)</th>
+                                <th>Score</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="match-results-body">
+                            <tr><td colspan="8" class="empty-cell">Select a lost item and click "Find Matches".</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 7. CLAIMS (F5 FIFO Queue) -->
+            <section id="section-claims" class="page-section">
+                <h2>Claims Management (FIFO Queue)</h2>
+                <p class="section-desc">Users can submit a claim for an active found item. Pending claims are processed strictly in First-In, First-Out (FIFO) order.</p>
+
+                <!-- Submit Claim Form -->
+                <div class="sub-panel">
+                    <h3>Submit a Claim Request</h3>
+                    <form id="form-submit-claim" class="simple-form">
+                        <div class="form-row">
+                            <label for="claim-item-select">Found Item <span class="req">*</span></label>
+                            <select id="claim-item-select" required>
+                                <option value="">-- Select Active Found Item --</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <label for="claimant-name">Your Name (demo placeholder) <span class="req">*</span></label>
+                            <input type="text" id="claimant-name" maxlength="100" required placeholder="e.g., Demo Student E">
+                        </div>
+                        <div class="form-row">
+                            <label for="claimant-contact">Contact Email / Note <span class="req">*</span></label>
+                            <input type="text" id="claimant-contact" maxlength="120" required placeholder="e.g., student.e@example.edu">
+                        </div>
+                        <div class="form-row">
+                            <label for="claim-proof">Ownership Proof / Identifying Details <span class="req">*</span></label>
+                            <textarea id="claim-proof" rows="2" maxlength="500" required placeholder="Describe unique marks, contents, stickers, etc."></textarea>
+                        </div>
+                        <p class="small-note">Public demo reminder: Do not enter real phone numbers, addresses, or personal ID numbers.</p>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Submit Claim</button>
+                            <button type="reset" class="btn btn-secondary">Reset</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Pending Claims FIFO Queue -->
+                <h3>Pending Claims Queue (Front Processed First)</h3>
+                <div class="sub-panel reviewer-bar">
+                    <div class="control-group">
+                        <label for="reviewer-pin">Reviewer PIN:</label>
+                        <input type="password" id="reviewer-pin" placeholder="Default: 1234">
+                    </div>
+                    <div class="control-group wide-group">
+                        <label for="reviewer-note">Reviewer Note:</label>
+                        <input type="text" id="reviewer-note" maxlength="300" placeholder="Optional verification remark">
+                    </div>
+                    <span class="small-note">(Private reviewer verification; set <code>REVIEWER_PIN</code> on server.)</span>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Queue Pos</th>
+                                <th>Claim ID</th>
+                                <th>Item ID</th>
+                                <th>Item Name</th>
+                                <th>Claimant</th>
+                                <th>Proof Description</th>
+                                <th>Submitted</th>
+                                <th>Reviewer Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pending-claims-body">
+                            <tr><td colspan="8" class="empty-cell">Loading claim queue...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Processed Claims History -->
+                <h3>Processed Claims History</h3>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Claim ID</th>
+                                <th>Item ID</th>
+                                <th>Item Name</th>
+                                <th>Claimant</th>
+                                <th>Status</th>
+                                <th>Reviewer Note</th>
+                                <th>Reviewed At</th>
+                            </tr>
+                        </thead>
+                        <tbody id="processed-claims-body">
+                            <tr><td colspan="7" class="empty-cell">No processed claims yet.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 8. UNDO DELETE (F6 LIFO Stack) -->
+            <section id="section-undo" class="page-section">
+                <h2>Undo Delete (LIFO Stack)</h2>
+                <p class="section-desc">Deleted items are pushed onto a Stack. Clicking "Undo Last Delete" pops the most recently deleted item (Last-In, First-Out) and restores it to the Linked List and Hash Tables.</p>
+
+                <div class="controls-box">
+                    <span>Items currently on Undo Stack: <strong id="undo-stack-size">0</strong></span>
+                    <button type="button" id="btn-undo-delete" class="btn btn-purple">Undo Last Delete</button>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Stack Pos</th>
+                                <th>Item ID</th>
+                                <th>Item Name</th>
+                                <th>Category</th>
+                                <th>Location</th>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Deleted At</th>
+                            </tr>
+                        </thead>
+                        <tbody id="undo-stack-body">
+                            <tr><td colspan="9" class="empty-cell">Undo stack is empty.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 9. PERFORMANCE ANALYSIS (F7) -->
+            <section id="section-performance" class="page-section">
+                <h2>Performance Analysis</h2>
+                <p class="section-desc">Measures execution time, comparisons, and operations on synthetic sample sizes of 50, 100, and 500 records, and compares measured behavior against theoretical complexity.</p>
+
+                <div class="controls-box">
+                    <button type="button" id="btn-run-benchmark" class="btn btn-primary">Run Benchmark (50, 100, 500 records)</button>
+                    <span class="small-note" id="benchmark-status">Click the button to measure live timings.</span>
+                </div>
+
+                <h3>1. Search Comparison: Linear Search vs Hash Table Lookup (ID)</h3>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Input Size (n)</th>
+                                <th>Target ID</th>
+                                <th>Linear Search Comparisons</th>
+                                <th>Linear Search Time (ms)</th>
+                                <th>Unsuccessful Linear Comps</th>
+                                <th>Hash Lookup Probes</th>
+                                <th>Hash Lookup Time (ms)</th>
+                                <th>Table Collisions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bench-search-body">
+                            <tr><td colspan="8" class="empty-cell">Run benchmark to populate results.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>2. Sorting Comparison (by Item Name): Bubble Sort vs Insertion Sort</h3>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Input Size (n)</th>
+                                <th>Bubble Comparisons</th>
+                                <th>Bubble Swaps</th>
+                                <th>Bubble Time (ms)</th>
+                                <th>Insertion Comparisons</th>
+                                <th>Insertion Shifts</th>
+                                <th>Insertion Time (ms)</th>
+                                <th>Results Match?</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bench-sort-name-body">
+                            <tr><td colspan="8" class="empty-cell">Run benchmark to populate results.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>3. Sorting Comparison (by Date): Bubble Sort vs Insertion Sort</h3>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Input Size (n)</th>
+                                <th>Bubble Comparisons</th>
+                                <th>Bubble Swaps</th>
+                                <th>Bubble Time (ms)</th>
+                                <th>Insertion Comparisons</th>
+                                <th>Insertion Shifts</th>
+                                <th>Insertion Time (ms)</th>
+                                <th>Results Match?</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bench-sort-date-body">
+                            <tr><td colspan="8" class="empty-cell">Run benchmark to populate results.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>4. Theoretical Time &amp; Space Complexity Reference</h3>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Module / Data Structure</th>
+                                <th>Primary Operation</th>
+                                <th>Best Time</th>
+                                <th>Average Time</th>
+                                <th>Worst Time</th>
+                                <th>Space</th>
+                            </tr>
+                        </thead>
+                        <tbody id="complexity-ref-body">
+                            <tr><td colspan="6" class="empty-cell">Run benchmark to load reference table.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="info-box">
+                    <strong>Observation:</strong>
+                    Linear Search comparisons grow proportionally to <em>n</em> (O(n)), while Hash Table lookup stays near constant time (O(1)) regardless of dataset size.
+                    For both Bubble Sort and Insertion Sort, increasing <em>n</em> by 10&times; (50 &rarr; 500) increases comparisons roughly by ~100&times;, matching quadratic growth (O(n&sup2;)).
+                    Insertion Sort generally performs fewer shifts/writes and finishes faster than Bubble Sort on the same input.
+                </div>
+            </section>
+
+            <!-- 10. ABOUT PROJECT -->
+            <section id="section-about" class="page-section">
+                <h2>About Project</h2>
+                <p class="section-desc">CampusFind is a B.Tech V Semester Data Structures and Algorithms mini-project built for Chanakya University, Bangalore.</p>
+
+                <div class="sub-panel">
+                    <h3>Problem Statement</h3>
+                    <p>Students and faculty frequently misplace belongings such as ID cards, books, keys, water bottles, and electronics on campus. CampusFind brings all lost and found records into one simple web application powered by fundamental data structures and algorithms implemented from scratch.</p>
+                </div>
+
+                <h3>Implemented DSA Modules</h3>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Module</th>
+                                <th>Feature</th>
+                                <th>Data Structure / Algorithm</th>
+                                <th>Source File</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>F1</td><td>Add, view, edit &amp; delete records</td><td>Singly Linked List</td><td><code>dsa/linked_list.py</code></td></tr>
+                            <tr><td>F2</td><td>Search &amp; exact lookup</td><td>Linear Search &amp; Hash Table (Chaining)</td><td><code>dsa/search.py</code>, <code>dsa/hash_table.py</code></td></tr>
+                            <tr><td>F3</td><td>Sort &amp; compare outputs</td><td>Bubble Sort &amp; Insertion Sort</td><td><code>dsa/sorting.py</code></td></tr>
+                            <tr><td>F4</td><td>Potential match suggestions</td><td>Category Hash Table + Simple Rules</td><td><code>dsa/matching.py</code></td></tr>
+                            <tr><td>F5</td><td>Claim verification requests</td><td>FIFO Linked Queue</td><td><code>dsa/queue_ds.py</code></td></tr>
+                            <tr><td>F6</td><td>Undo recently deleted items</td><td>LIFO Linked Stack</td><td><code>dsa/stack_ds.py</code></td></tr>
+                            <tr><td>F7</td><td>Runtime &amp; comparison analysis</td><td>Synthetic Benchmark (50, 100, 500)</td><td><code>dsa/performance.py</code></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="info-box">
+                    <strong>Technology Stack:</strong> Python (Flask), SQLite, HTML, CSS, JavaScript. All core DSA logic is implemented manually without replacing it with built-in libraries.
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <footer class="footer">
+        CampusFind &mdash; B.Tech V Semester DSA Mini-Project &bull; Built with Python (Flask), SQLite, HTML, CSS &amp; JavaScript
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
