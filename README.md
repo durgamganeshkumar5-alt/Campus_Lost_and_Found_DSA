@@ -72,7 +72,7 @@ CampusFind is a simple student mini-project web application that centralizes cam
 
 ---
 
-## Viva / Demo Checklist
+##  Checklist
 
 - **Duplicate names:** Go to *Search Items* → Hash Table Lookup → select *Exact Normalized Name* → search `black water bottle` (returns multiple records).
 - **Unsuccessful search:** Search `Violin` in Linear Search or `CF9999` in Hash Table Lookup (shows missing key message & comparison count).
