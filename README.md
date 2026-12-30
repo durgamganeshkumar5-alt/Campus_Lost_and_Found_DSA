@@ -2,7 +2,7 @@
 
 **Course:** Data Structures and Algorithms (B.Tech V Semester, 2026–27)  
 **Institution:** Chanakya University, Bangalore — School of Engineering  
-**Live URL:** *(Add your deployed Render URL here after deployment)*
+**Live URL:** https://campus-lost-and-found-dsa.onrender.com
 
 CampusFind is a simple student mini-project web application that centralizes campus lost and found records. All core data structures and algorithms are implemented **from scratch** in Python inside the `dsa/` folder, persisted with SQLite, served through Flask, and presented with straightforward HTML, CSS, and JavaScript.
 
@@ -92,7 +92,7 @@ CampusFind is a simple student mini-project web application that centralizes cam
    - **Build Command:** `pip install -r requirements.txt`
    - **Start Command:** `gunicorn app:app`
    - **Environment Variable:** `REVIEWER_PIN` = *(choose a private PIN)*
-4. Deploy and copy the live URL back into this README.
+4. Live deployment: https://campus-lost-and-found-dsa.onrender.com
 
 ---
 
